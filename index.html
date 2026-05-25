@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meme Generator</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="header">
+    <h1>Meme Generator</h1>
+    <p class="hint">Pick a template or upload an image, add your caption, and drag text to reposition.</p>
+  </header>
+
+  <main class="app">
+    <aside class="controls">
+      <section class="control-section">
+        <h2>Templates</h2>
+        <div id="template-grid" class="template-grid"></div>
+      </section>
+
+      <section class="control-section">
+        <h2>Upload</h2>
+        <label class="file-label">
+          <input type="file" id="file-upload" accept="image/*" hidden>
+          <span class="file-button">Choose image</span>
+        </label>
+      </section>
+
+      <section class="control-section">
+        <h2>Caption</h2>
+        <input type="text" id="caption-input" placeholder="YOUR TEXT HERE" maxlength="200">
+      </section>
+
+      <section class="control-section">
+        <h2>Font size</h2>
+        <div class="slider-row">
+          <input type="range" id="font-size" min="16" max="120" value="48">
+          <span id="font-size-value" class="slider-value">48px</span>
+        </div>
+      </section>
+
+      <p id="status-message" class="status-message" role="status" hidden></p>
+
+      <button type="button" id="download-btn" class="download-btn" disabled>Download meme</button>
+    </aside>
+
+    <div class="preview">
+      <div class="canvas-wrapper">
+        <canvas id="meme-canvas"></canvas>
+        <p id="empty-state" class="empty-state">Select a template or upload an image to get started</p>
+      </div>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

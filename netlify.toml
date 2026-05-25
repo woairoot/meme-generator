@@ -1,0 +1,9 @@
+# Netlify settings (optional — Netlify Drop works without this file)
+[build]
+  publish = "."
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
