@@ -196,7 +196,8 @@ function initTemplateGrid() {
     btn.addEventListener('click', async () => {
       try {
         await loadImage(template.url, { crossOrigin: true, templateId: template.id });
-      } catch {
+      } catch (error) {
+        console.error('Failed to load template image:', template.url, error);
         showStatus('Could not load template. Try uploading your own image.', true);
       }
     });
@@ -297,32 +298,48 @@ fileUpload.addEventListener('change', () => {
       state.selectedTemplateId = null;
       updateTemplateSelection();
       await loadImage(reader.result);
-    } catch {
+    } catch (error) {
+      console.error('Failed to load uploaded image:', error);
       showStatus('Could not load that image. Try a different file.', true);
     }
   };
-  reader.readAsDataURL(file);
+  reader.onerror = () => {
+    console.error('Failed to read file:', reader.error);
+    showStatus('Could not read that file. Try a different image.', true);
+  };
+
+  try {
+    reader.readAsDataURL(file);
+  } catch (error) {
+    console.error('Failed to start reading file:', error);
+    showStatus('Could not read that file. Try a different image.', true);
+  }
   fileUpload.value = '';
 });
 
 downloadBtn.addEventListener('click', () => {
   if (!state.image) return;
 
-  canvas.toBlob(
-    (blob) => {
-      if (!blob) {
-        showStatus('Download failed. If using a template, try uploading the image instead.', true);
-        return;
-      }
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.download = 'meme.png';
-      a.href = url;
-      a.click();
-      URL.revokeObjectURL(url);
-    },
-    'image/png'
-  );
+  try {
+    canvas.toBlob(
+      (blob) => {
+        if (!blob) {
+          showStatus('Download failed. If using a template, try uploading the image instead.', true);
+          return;
+        }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.download = 'meme.png';
+        a.href = url;
+        a.click();
+        URL.revokeObjectURL(url);
+      },
+      'image/png'
+    );
+  } catch (error) {
+    console.error('Failed to export meme:', error);
+    showStatus('Download failed. If using a template, try uploading the image instead.', true);
+  }
 });
 
 window.addEventListener('resize', () => {
