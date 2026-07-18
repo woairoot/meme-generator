@@ -84,7 +84,7 @@ function getTextMetrics() {
   if (!text) return null;
 
   const maxWidth = canvas.width * 0.9;
-  ctx.font = `bold ${state.fontSize}px Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif`;
+  ctx.font = captionFont(state.fontSize);
   const lines = wrapText(text, maxWidth);
   const lineHeight = state.fontSize * 1.15;
   const blockHeight = lines.length * lineHeight;
@@ -114,7 +114,7 @@ function drawCaption() {
   const { lines, lineHeight, blockHeight } = metrics;
   const strokeWidth = Math.max(2, state.fontSize / 8);
 
-  ctx.font = `bold ${state.fontSize}px Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif`;
+  ctx.font = captionFont(state.fontSize);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.lineJoin = 'round';
@@ -181,16 +181,18 @@ function updateTemplateSelection() {
 
 function initTemplateGrid() {
   TEMPLATES.forEach((template) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'template-btn';
-    btn.dataset.id = template.id;
-    btn.title = template.name;
+    const btn = createElement('button', {
+      type: 'button',
+      className: 'template-btn',
+      title: template.name,
+      dataset: { id: template.id },
+    });
 
-    const img = document.createElement('img');
-    img.src = template.url;
-    img.alt = template.name;
-    img.loading = 'lazy';
+    const img = createElement('img', {
+      src: template.url,
+      alt: template.name,
+      loading: 'lazy',
+    });
 
     btn.appendChild(img);
     btn.addEventListener('click', async () => {
@@ -227,8 +229,8 @@ function clampTextPosition() {
   const halfW = (bounds.right - bounds.left) / 2;
   const halfH = (bounds.bottom - bounds.top) / 2;
 
-  state.x = Math.max(halfW + margin, Math.min(canvas.width - halfW - margin, state.x));
-  state.y = Math.max(halfH + margin, Math.min(canvas.height - halfH - margin, state.y));
+  state.x = clamp(state.x, halfW + margin, canvas.width - halfW - margin);
+  state.y = clamp(state.y, halfH + margin, canvas.height - halfH - margin);
 }
 
 canvas.addEventListener('pointerdown', (event) => {
@@ -315,9 +317,7 @@ downloadBtn.addEventListener('click', () => {
         return;
       }
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.download = 'meme.png';
-      a.href = url;
+      const a = createElement('a', { download: 'meme.png', href: url });
       a.click();
       URL.revokeObjectURL(url);
     },
