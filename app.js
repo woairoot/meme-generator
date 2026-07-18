@@ -48,73 +48,30 @@ function setEmptyState(visible) {
 
 function resetTextPosition() {
   if (!state.image) return;
-  state.x = canvas.width / 2;
-  state.y = canvas.height * 0.08;
+  const pos = MemeLogic.getInitialTextPosition(canvas.width, canvas.height);
+  state.x = pos.x;
+  state.y = pos.y;
 }
 
 function resizeCanvasToImage() {
   if (!state.image) return;
-  const scale = Math.min(1, MAX_CANVAS_WIDTH / state.image.naturalWidth);
-  canvas.width = Math.round(state.image.naturalWidth * scale);
-  canvas.height = Math.round(state.image.naturalHeight * scale);
-}
-
-function wrapText(text, maxWidth) {
-  const words = text.toUpperCase().split(/\s+/).filter(Boolean);
-  if (words.length === 0) return [];
-
-  const lines = [];
-  let currentLine = words[0];
-
-  for (let i = 1; i < words.length; i++) {
-    const testLine = `${currentLine} ${words[i]}`;
-    if (ctx.measureText(testLine).width <= maxWidth) {
-      currentLine = testLine;
-    } else {
-      lines.push(currentLine);
-      currentLine = words[i];
-    }
-  }
-  lines.push(currentLine);
-  return lines;
-}
-
-function getTextMetrics() {
-  const text = state.text.trim();
-  if (!text) return null;
-
-  const maxWidth = canvas.width * 0.9;
-  ctx.font = `bold ${state.fontSize}px Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif`;
-  const lines = wrapText(text, maxWidth);
-  const lineHeight = state.fontSize * 1.15;
-  const blockHeight = lines.length * lineHeight;
-  const lineWidths = lines.map((line) => ctx.measureText(line).width);
-  const blockWidth = Math.max(...lineWidths, 0);
-
-  return { lines, lineHeight, blockWidth, blockHeight, lineWidths };
+  const size = MemeLogic.computeCanvasSize(state.image, MAX_CANVAS_WIDTH);
+  canvas.width = size.width;
+  canvas.height = size.height;
 }
 
 function getTextBounds() {
-  const metrics = getTextMetrics();
-  if (!metrics) return null;
-
-  const padding = state.fontSize * 0.3;
-  return {
-    left: state.x - metrics.blockWidth / 2 - padding,
-    right: state.x + metrics.blockWidth / 2 + padding,
-    top: state.y - metrics.blockHeight / 2 - padding,
-    bottom: state.y + metrics.blockHeight / 2 + padding,
-  };
+  return MemeLogic.getTextBounds(ctx, state, canvas.width);
 }
 
 function drawCaption() {
-  const metrics = getTextMetrics();
+  const metrics = MemeLogic.getTextMetrics(ctx, state, canvas.width);
   if (!metrics) return;
 
   const { lines, lineHeight, blockHeight } = metrics;
   const strokeWidth = Math.max(2, state.fontSize / 8);
 
-  ctx.font = `bold ${state.fontSize}px Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif`;
+  ctx.font = MemeLogic.fontString(state.fontSize);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.lineJoin = 'round';
@@ -207,28 +164,20 @@ function initTemplateGrid() {
 
 function getCanvasPoint(event) {
   const rect = canvas.getBoundingClientRect();
-  const scaleX = canvas.width / rect.width;
-  const scaleY = canvas.height / rect.height;
-  return {
-    x: (event.clientX - rect.left) * scaleX,
-    y: (event.clientY - rect.top) * scaleY,
-  };
+  return MemeLogic.getCanvasPoint(event.clientX, event.clientY, rect, canvas.width, canvas.height);
 }
 
 function isPointInBounds(x, y, bounds) {
-  return x >= bounds.left && x <= bounds.right && y >= bounds.top && y <= bounds.bottom;
+  return MemeLogic.isPointInBounds(x, y, bounds);
 }
 
 function clampTextPosition() {
   const bounds = getTextBounds();
   if (!bounds) return;
 
-  const margin = 10;
-  const halfW = (bounds.right - bounds.left) / 2;
-  const halfH = (bounds.bottom - bounds.top) / 2;
-
-  state.x = Math.max(halfW + margin, Math.min(canvas.width - halfW - margin, state.x));
-  state.y = Math.max(halfH + margin, Math.min(canvas.height - halfH - margin, state.y));
+  const pos = MemeLogic.clampPosition(state.x, state.y, bounds, canvas.width, canvas.height);
+  state.x = pos.x;
+  state.y = pos.y;
 }
 
 canvas.addEventListener('pointerdown', (event) => {
