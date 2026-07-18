@@ -35,7 +35,7 @@ Redeploy after edits: drag the folder again, or connect Git (Option B).
 ```bash
 cd /Users/jamie/Desktop/cursor/meme-generator
 git init
-git add index.html styles.css app.js README.md netlify.toml
+git add index.html styles.css app.js utils.js README.md netlify.toml
 git commit -m "Add meme generator"
 git branch -M main
 git remote add origin https://github.com/YOUR_USERNAME/meme-generator.git
